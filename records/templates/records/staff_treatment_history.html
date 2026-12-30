@@ -1,0 +1,114 @@
+
+{% extends "records/base_dashboard.html" %}
+
+{% block title %}
+Staff Treatment History | MediPassport
+{% endblock %}
+
+{% block heading %}
+My Treatment History
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-content">
+
+    <h2>My Treatment History</h2>
+
+    <p>
+        View the patients you have attended and their visit details.
+    </p>
+
+    {% if visits %}
+
+    <div style="overflow-x:auto; margin-top:25px;">
+
+        <table style="width:100%; border-collapse:collapse;">
+
+            <thead>
+                <tr style="background:#f1f5f9;">
+
+                    <th style="padding:14px; text-align:left;">
+                        Patient ID
+                    </th>
+
+                    <th style="padding:14px; text-align:left;">
+                        Visit Date & Time
+                    </th>
+
+                    <th style="padding:14px; text-align:left;">
+                        Cause of Visit
+                    </th>
+
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for visit in visits %}
+
+                <tr style="border-bottom:1px solid #e5e7eb;">
+
+                    <td style="padding:14px;">
+                        {{ visit.patient.patient_id|default:"Not available" }}
+                    </td>
+
+                    <td style="padding:14px;">
+                        {{ visit.visit_date|date:"d M Y, h:i A" }}
+                    </td>
+
+                    <td style="padding:14px;">
+                        {{ visit.diagnosis|default:"Not specified" }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div style="
+        margin-top:25px;
+        padding:25px;
+        background:#f8fafc;
+        border-radius:10px;
+        text-align:center;
+    ">
+
+        <h3>No Treatment History Found</h3>
+
+        <p>
+            Your attended patient visits will appear here.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+    <div style="margin-top:25px;">
+
+        <a href="{% url 'staff_login_success' %}"
+           style="
+               display:inline-block;
+               padding:10px 20px;
+               background:#1e293b;
+               color:white;
+               text-decoration:none;
+               border-radius:6px;
+           ">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

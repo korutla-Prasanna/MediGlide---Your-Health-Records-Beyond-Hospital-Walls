@@ -1,0 +1,345 @@
+
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Hospital Dashboard | MediPassport{% endblock %}
+
+{% block nav-breadcrumbs %}
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+
+<style>
+    /* REMOVE DEFAULT DJANGO ADMIN SIDEBAR */
+    #nav-sidebar,
+    .toggle-nav-sidebar {
+        display: none !important;
+    }
+
+    #content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    #content-main {
+        float: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    #content-related {
+        display: none !important;
+    }
+
+    /* MAIN LAYOUT */
+    .mp-layout {
+        width: 100%;
+        min-height: calc(100vh - 100px);
+        background: #f4f7fb;
+    }
+
+    /* MAIN CONTENT */
+    .mp-main {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 30px;
+    }
+
+    .mp-heading {
+        color: #173b59;
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .mp-subheading {
+        color: #64748b;
+        margin-bottom: 25px;
+    }
+
+    .mp-hospital-info {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .mp-hospital-info h2 {
+        color: #173b59;
+        margin-bottom: 20px;
+    }
+
+    .mp-hospital-info p {
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .mp-section {
+        margin-bottom: 28px;
+    }
+
+    .mp-section h2 {
+        color: #173b59;
+        font-size: 21px;
+        margin-bottom: 17px;
+    }
+
+    .mp-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    .mp-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 22px;
+        min-width: 175px;
+        flex: 1;
+    }
+
+    .mp-card h3 {
+        color: #173b59;
+        font-size: 16px;
+        margin-bottom: 12px;
+    }
+
+    .mp-card p {
+        color: #475569;
+        overflow-wrap: anywhere;
+    }
+
+    .mp-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .mp-link {
+        display: inline-block;
+        padding: 12px 18px;
+        background: #eaf1f8;
+        color: #173b59 !important;
+        border-radius: 7px;
+        text-decoration: none !important;
+        font-weight: bold;
+    }
+
+    .mp-link:hover {
+        background: #d6e5f3;
+    }
+
+    .mp-patient-link {
+        display: inline-block;
+        padding: 13px 22px;
+        background: #173b59;
+        color: white !important;
+        border-radius: 7px;
+        text-decoration: none !important;
+        font-weight: bold;
+    }
+
+    .mp-patient-link:hover {
+        background: #24566e;
+    }
+
+    /* MOBILE */
+    @media(max-width: 750px) {
+        .mp-main {
+            padding: 20px;
+        }
+
+        .mp-cards {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="mp-layout">
+
+    <main class="mp-main">
+
+        <h1 class="mp-heading">
+            Welcome to Hospital Dashboard
+        </h1>
+
+        <p class="mp-subheading">
+            Manage your hospital activities through MediPassport.
+        </p>
+
+        {% if request.user.is_superuser %}
+
+    <!-- PLATFORM ADMIN DASHBOARD -->
+
+    <h1 class="mp-heading">
+        Welcome to MediPassport Platform Administration
+    </h1>
+
+    <p class="mp-subheading">
+        Review and manage hospital registration applications.
+    </p>
+
+    <section class="mp-section">
+
+        <h2>Hospital Application Management</h2>
+
+        <div class="mp-links">
+
+            <a class="mp-link"
+               href="{% url 'admin:records_hospitalapplication_changelist' %}">
+                View Hospital Applications
+            </a>
+
+        </div>
+
+    </section>
+
+{% elif current_hospital %}
+
+        <!-- HOSPITAL INFORMATION -->
+        <div class="mp-hospital-info">
+
+            <h2>{{ current_hospital.hospital_name }}</h2>
+
+            <p>{{ current_hospital.hospital_address }}</p>
+
+            <p>
+                <strong>Hospital ID:</strong>
+                {{ current_hospital.hospital_id }}
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                {{ current_hospital.email }}
+            </p>
+
+            <p>
+                <strong>Phone:</strong>
+                {{ current_hospital.phone_number }}
+            </p>
+
+        </div>
+
+        <!-- HOSPITAL SERVICES -->
+        <section class="mp-section">
+
+            <h2>Hospital Services</h2>
+
+            <div class="mp-cards">
+
+                <div class="mp-card">
+                    <h3>24/7 Emergency</h3>
+                    <p>
+                        {{ current_hospital.emergency_24_7|yesno:"Available,Not Available" }}
+                    </p>
+                </div>
+
+                <div class="mp-card">
+                    <h3>Ambulance Support</h3>
+                    <p>
+                        {{ current_hospital.ambulance_support|yesno:"Available,Not Available" }}
+                    </p>
+                </div>
+
+                <div class="mp-card">
+                    <h3>ICU Support</h3>
+                    <p>
+                        {{ current_hospital.icu_support|yesno:"Available,Not Available" }}
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- HOSPITAL OVERVIEW -->
+        <section class="mp-section">
+
+            <h2>Hospital Overview</h2>
+
+            <div class="mp-cards">
+
+                <div class="mp-card">
+                    <h3>Hospital CEO</h3>
+
+                    <p>
+                        {% if hospital_administrator %}
+                            {{ hospital_administrator.user.get_full_name|default:hospital_administrator.user.username }}
+                        {% else %}
+                            CEO details not registered
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="mp-card">
+                    <h3>Total Registered Staff</h3>
+                    <p>{{ hospital_staff_count }}</p>
+                </div>
+
+                <div class="mp-card">
+                    <h3>Total Departments</h3>
+                    <p>{{ hospital_department_count }}</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- HOSPITAL ADMINISTRATION -->
+        <section class="mp-section">
+
+            <h2>Hospital Administration</h2>
+
+            <div class="mp-links">
+
+                <a class="mp-link"
+                   href="{% url 'admin:records_department_changelist' %}">
+                    View Departments
+                </a>
+
+                <a class="mp-link"
+                   href="{% url 'admin:records_hospitalstaff_changelist' %}">
+                    View Hospital Staff
+                </a>
+
+                <a class="mp-link"
+                   href="{% url 'admin:records_hospitaladministrator_changelist' %}">
+                    View Hospital Administrators
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- PATIENT MANAGEMENT -->
+        <section class="mp-section">
+
+            <h2>Patient Management</h2>
+
+            <a class="mp-patient-link"
+               href="{% url 'staff_login' %}">
+                Login to Patient Details
+            </a>
+
+        </section>
+
+        {% else %}
+
+            <h2>MediPassport Administration</h2>
+            <p>Hospital information is not available.</p>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+{% endblock %}

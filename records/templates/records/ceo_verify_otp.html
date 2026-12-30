@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify CEO OTP | MediPassport</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 430px;
+            margin: 70px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: #173b70;
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 20px;
+            text-align: center;
+            letter-spacing: 6px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            background: #173b70;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b00020;
+            padding: 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Verify CEO Mobile</h2>
+
+    <p>Enter the six-digit OTP generated for {{ mobile_number }}.</p>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'verify_ceo_mobile' %}">
+        {% csrf_token %}
+
+        <input type="text"
+               name="otp"
+               maxlength="6"
+               pattern="[0-9]{6}"
+               inputmode="numeric"
+               placeholder="Enter OTP"
+               required>
+
+        <button type="submit">Verify OTP</button>
+    </form>
+
+</div>
+</body>
+</html>

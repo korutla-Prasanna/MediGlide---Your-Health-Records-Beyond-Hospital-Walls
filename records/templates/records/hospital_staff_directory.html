@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediPassport | Staff Directory</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #123b63;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #123b63;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #123b63;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        .verified {
+            color: green;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #b77900;
+            font-weight: bold;
+        }
+
+        .rejected {
+            color: red;
+            font-weight: bold;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #123b63;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>MediPassport</h1>
+    <p>CEO Management Portal</p>
+</header>
+
+<main>
+    <div class="card">
+
+        <h2>Hospital Staff Directory</h2>
+
+        <p>
+            <strong>Hospital:</strong>
+            {{ hospital.hospital_name }}
+        </p>
+
+        <p>
+            <strong>Hospital ID:</strong>
+            {{ hospital.hospital_id }}
+        </p>
+
+        <p>
+            <strong>Total Staff:</strong>
+            {{ staff_members|length }}
+        </p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Designation</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for staff in staff_members %}
+                    <tr>
+                        <td>{{ staff.employee_id }}</td>
+
+                        <td>
+                            {{ staff.user.get_full_name|default:staff.user.username }}
+                        </td>
+
+                        <td>
+                            {% if staff.user_id == administrator.user_id %}
+                                Hospital CEO
+                            {% else %}
+                                {{ staff.get_role_display }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if staff.user_id == administrator.user_id %}
+                                Chief Executive Officer
+                            {% else %}
+                                {{ staff.designation }}
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ staff.department|default:"Not assigned" }}
+                        </td>
+
+                        <td>
+                            <span class="{{ staff.verification_status }}">
+                                {{ staff.get_verification_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">No staff members found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <a class="back-button"
+           href="{% url 'staff_login_success' %}">
+            Back to Dashboard
+        </a>
+
+    </div>
+</main>
+
+<footer>
+    MediPassport — Hospital Staff Management
+</footer>
+
+</body>
+</html>

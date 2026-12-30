@@ -1,0 +1,108 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediPassport | Application Submitted</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 480px;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        h1 { color: #123b66; }
+
+        .status {
+            margin: 20px 0;
+            padding: 14px;
+            background: #fff7ed;
+            color: #c2410c;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .details {
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 7px;
+            text-align: left;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .message {
+            color: #64748b;
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+
+        a {
+            display: block;
+            margin-top: 22px;
+            padding: 13px;
+            background: #145da0;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+
+        <h1>MediPassport</h1>
+        <h2>Application Submitted!</h2>
+
+        <div class="status">
+            Application Status: PENDING
+        </div>
+
+        <div class="details">
+            <strong>Application ID:</strong>
+            {{ application.application_id }}<br>
+
+            <strong>Hospital Name:</strong>
+            {{ application.hospital_name }}<br>
+
+            <strong>Hospital Email:</strong>
+            {{ application.hospital_email }}<br>
+
+            <strong>Proposed CEO:</strong>
+            {{ application.ceo_name }}
+        </div>
+
+        <p class="message">
+            Your hospital application has been submitted successfully.
+            The MediPassport Platform Administrator will verify your
+            application. Hospital administration access will be provided
+            only after approval.
+        </p>
+
+        <a href="{% url 'hospital_login' %}">
+            Back to Hospital Login
+        </a>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediPassport | Staff Registration</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #173b63;
+        }
+
+        p {
+            color: #555;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #173b63;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #24578c;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: #173b63;
+            font-weight: bold;
+            padding: 10px 15px;
+            background: #e8eef5;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .back-btn:hover {
+            background: #d5e2f0;
+        }
+
+        .success {
+            background: #e4f7e9;
+            color: #176b32;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .dashboard-btn {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            background: #173b63;
+            color: white;
+            padding: 14px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .dashboard-btn:hover {
+            background: #24578c;
+        }
+
+        .errors {
+            color: #b42318;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'staff_login_success' %}"
+       class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+    <h1>MediPassport</h1>
+
+    {% if registered %}
+
+        <div class="success">
+
+            <h2>Registration Successful!</h2>
+
+            <p>
+                The staff member has been registered
+                successfully.
+            </p>
+
+            <p>
+                Employment verification is pending
+                from the hospital CEO.
+            </p>
+
+        </div>
+
+        <a href="{% url 'staff_login_success' %}"
+           class="dashboard-btn">
+            🏠 Go to Home Dashboard
+        </a>
+
+    {% else %}
+
+        <p>Hospital Staff Registration</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                <div class="errors">
+                    {{ field.errors }}
+                </div>
+
+            {% endfor %}
+
+            <button type="submit">
+                Register
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

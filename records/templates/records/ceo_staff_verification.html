@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEO Staff Verification | MediPassport</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #243247;
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+        .header, .staff-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+        h1 { margin-top: 0; }
+        .staff-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .details p { margin: 7px 0; }
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            margin: 4px;
+        }
+        .approve { background: #168653; }
+        .reject { background: #c43d46; }
+        .back {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+        .empty { color: #667085; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <a class="back" href="{% url 'staff_login_success' %}">
+        ← Back to Hospital Dashboard
+    </a>
+
+    <div class="header">
+        <h1>CEO – Staff Verification</h1>
+        <h3>{{ hospital.hospital_name }}</h3>
+        <p>Review and verify employees requesting access to this hospital.</p>
+    </div>
+
+    <h2>Pending Staff Applications</h2>
+
+    {% for member in pending_staff %}
+        <div class="staff-card">
+            <div class="details">
+                <h3>{{ member.user.get_full_name|default:member.user.username }}</h3>
+                <p><strong>Username:</strong> {{ member.user.username }}</p>
+                <p><strong>Employee ID:</strong> {{ member.employee_id }}</p>
+                <p><strong>Role:</strong> {{ member.get_role_display }}</p>
+                <p><strong>Designation:</strong> {{ member.designation }}</p>
+                <p><strong>Department:</strong> {{ member.department|default:"Not assigned" }}</p>
+                <p><strong>Phone:</strong> {{ member.phone_number }}</p>
+            </div>
+
+            <div>
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="staff_id" value="{{ member.id }}">
+                    <button class="approve" name="action" value="approve">
+                        Approve
+                    </button>
+                    <button class="reject" name="action" value="reject">
+                        Reject
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% empty %}
+        <div class="header empty">
+            No pending staff applications at present.
+        </div>
+    {% endfor %}
+
+</div>
+</body>
+</html>

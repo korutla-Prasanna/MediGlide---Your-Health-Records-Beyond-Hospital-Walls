@@ -1,0 +1,433 @@
+
+<style>
+    .patient-page {
+        max-width: 1150px;
+        margin: 30px auto;
+        padding: 25px;
+        font-family: Arial, sans-serif;
+        color: #263445;
+    }
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+        color: #183b56;
+    }
+
+    .hospital-name {
+        color: #64748b;
+        font-size: 15px;
+    }
+
+    .section-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+    }
+
+    .section-card h2 {
+        margin: 0 0 20px;
+        font-size: 20px;
+        color: #183b56;
+    }
+
+    .search-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        align-items: end;
+    }
+
+    .search-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .search-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .search-field label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .search-field input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .search-field input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
+    }
+
+    .or-divider {
+        text-align: center;
+        color: #64748b;
+        font-weight: 600;
+        margin: 20px 0;
+    }
+
+    .search-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 22px;
+        align-items: center;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 11px 19px;
+        border-radius: 7px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .btn-add {
+        background: #0f766e;
+        color: white;
+    }
+
+    .error-message {
+        margin-top: 15px;
+        color: #b91c1c;
+        background: #fef2f2;
+        padding: 12px;
+        border-radius: 7px;
+    }
+
+    .results-heading {
+        margin-top: 25px;
+        color: #183b56;
+    }
+
+    .search-result {
+        border: 1px solid #dbeafe;
+        background: #f8fbff;
+        border-radius: 9px;
+        padding: 18px;
+        margin-top: 12px;
+    }
+
+    .search-result h4 {
+        margin: 0 0 12px;
+        font-size: 17px;
+    }
+
+    .search-result p {
+        margin: 7px 0;
+        font-size: 14px;
+    }
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .table-header h2 {
+        margin: 0;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .patient-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+    }
+
+    .patient-table th {
+        background: #eff6ff;
+        color: #1e3a5f;
+        text-align: left;
+        padding: 14px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .patient-table td {
+        padding: 14px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+    }
+
+    .patient-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .patient-id {
+        color: #2563eb;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: #64748b;
+        padding: 25px !important;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 5px;
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    @media (max-width: 700px) {
+        .patient-page {
+            padding: 15px;
+        }
+
+        .search-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .search-field.full-width {
+            grid-column: auto;
+        }
+
+        .section-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="patient-page">
+
+    <div class="page-header">
+        <h1>Patient Management</h1>
+        <div class="hospital-name">{{ staff.hospital.hospital_name }}</div>
+    </div>
+
+    <!-- GLOBAL PATIENT SEARCH -->
+    <section class="section-card">
+
+        <h2>Search Patients Across All Hospitals</h2>
+
+        <form method="GET">
+
+            <div class="search-field full-width">
+                <label>MediPassport ID</label>
+                <input
+                    type="text"
+                    name="patient_id"
+                    placeholder="Enter MediPassport ID (e.g. MP-F736EEAF57B3)"
+                    value="{{ search_values.patient_id }}"
+                >
+            </div>
+
+            <div class="or-divider">OR SEARCH USING BOTH DETAILS</div>
+
+            <div class="search-grid">
+
+                <div class="search-field">
+                    <label>Mobile Number</label>
+                    <input
+                        type="text"
+                        name="phone_number"
+                        maxlength="10"
+                        placeholder="Enter mobile number"
+                        value="{{ search_values.phone_number }}"
+                    >
+                </div>
+
+                <div class="search-field">
+                    <label>Patient Name</label>
+                    <input
+                        type="text"
+                        name="full_name"
+                        placeholder="Enter patient name"
+                        value="{{ search_values.full_name }}"
+                    >
+                </div>
+
+                
+
+            </div>
+
+            <div class="search-actions">
+                <button type="submit" class="btn btn-primary">
+                    Search Patient
+                </button>
+
+                <a href="{% url 'patient_list' %}" class="btn btn-secondary">
+                    Clear Search
+                </a>
+            </div>
+
+        </form>
+
+        {% if search_error %}
+            <div class="error-message">{{ search_error }}</div>
+        {% endif %}
+
+  
+{% if search_performed %}
+
+    <h3 class="results-heading">Search Results</h3>
+
+    {% if search_results %}
+
+        {% for identity in search_results %}
+
+            <div class="search-result">
+
+                <h4>{{ identity.full_name }}</h4>
+
+                <p>
+                    MediPassport ID:
+
+                    <a
+                        href="/records/patient-records/request/?patient_id={{ identity.patient_id|urlencode }}"
+                        class="patient-id"
+                        style="text-decoration: underline; cursor: pointer;"
+                    >
+                        {{ identity.patient_id }}
+                    </a>
+                </p>
+
+                <p>Mobile: {{ identity.phone_number }}</p>
+
+                <p>
+                    Date of Birth:
+                    {{ identity.date_of_birth|date:"d-m-Y" }}
+                </p>
+
+                <h4>Hospital Registrations</h4>
+
+                {% for registration in identity.hospital_registrations.all %}
+
+                    <p>
+                        {{ registration.hospital.hospital_name }}
+                        — Registered on
+                        {{ registration.created_at|date:"d-m-Y" }}
+                    </p>
+
+                {% empty %}
+
+                    <p>No hospital registrations found.</p>
+
+                {% endfor %}
+
+                <div style="margin-top: 20px;">
+
+                    <a
+                        href="/records/patient-records/request/?patient_id={{ identity.patient_id|urlencode }}"
+                        class="btn btn-primary"
+                    >
+                        Request Patient Record Access
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% elif not search_error %}
+
+        <p>No matching patient found.</p>
+
+    {% endif %}
+
+{% endif %}
+
+
+    </section>
+
+    <!-- HOSPITAL REGISTERED PATIENTS -->
+    <section class="section-card">
+
+        <div class="table-header">
+            <h2>Registered Patients</h2>
+
+            <a href="{% url 'add_patient' %}" class="btn btn-add">
+                + Add Patient
+            </a>
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="patient-table">
+
+                <thead>
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Patient Name</th>
+                        <th>Phone Number</th>
+                        <th>Blood Group</th>
+                        <th>Registration Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for patient in patients %}
+
+                        <tr>
+                            <td class="patient-id">{{ patient.patient_id }}</td>
+                            <td>{{ patient.full_name }}</td>
+                            <td>{{ patient.phone_number }}</td>
+                            <td>{{ patient.blood_group }}</td>
+                            <td>{{ patient.created_at|date:"d-m-Y" }}</td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="empty-message">
+                                No registered patients yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <a href="{% url 'staff_login_success' %}" class="back">
+    ← Back to Hospital Dashboard
+</a>
+
+</div>

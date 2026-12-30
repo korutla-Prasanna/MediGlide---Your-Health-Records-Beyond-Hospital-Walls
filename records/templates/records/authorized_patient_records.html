@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authorized Patient Medical Records | MediPassport</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .header, .section {
+            background: white;
+            padding: 24px;
+            margin-bottom: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 9px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            color: #087e8b;
+            margin-top: 0;
+        }
+
+        h2 {
+            color: #075985;
+            margin-top: 0;
+        }
+
+        .info {
+            line-height: 2;
+            margin: 20px 0;
+        }
+
+        .record {
+            border: 1px solid #e0e7ef;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 12px 0;
+            background: #fbfdff;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .back, .history-button, .action-link {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 6px;
+            margin: 5px 5px 5px 0;
+            color: white;
+            background: #087e8b;
+        }
+
+        .back {
+            background: #475569;
+        }
+
+        .history-button {
+            background: #075985;
+        }
+
+        .action-link {
+            background: #087e8b;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 12px 0;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    {% if request.GET.history == 'access' %}
+
+        <div class="header">
+            <h1>MediPassport</h1>
+            <h2>Patient Access History</h2>
+
+            <div class="info">
+                <strong>Patient Name:</strong> {{ patient.full_name }}<br>
+                <strong>MediPassport ID:</strong> {{ patient.patient_id }}
+            </div>
+
+            <a class="back" href="?">Back to Patient Records</a>
+        </div>
+
+  ```html
+<div class="section">
+    <h2>Patient Access History</h2>
+
+    {% for log in access_history %}
+        <div class="record">
+
+            <strong>Accessed By:</strong>
+            {{ log.performed_by }}<br>
+
+            <strong>Hospital:</strong>
+            {{ log.performed_by.hospital }}<br>
+
+            <strong>Date:</strong>
+            {{ log.performed_at }}<br><br>
+
+            <a href="{% url 'view_consent_details' log.access_request.id %}"
+               class="btn btn-primary">
+                View Consent Details
+            </a>
+
+        </div>
+
+    {% empty %}
+        <p class="empty">
+            No patient access history available.
+        </p>
+    {% endfor %}
+</div>
+```
+
+    {% elif request.GET.history == 'visits' %}
+
+        <div class="header">
+            <h1>MediPassport</h1>
+            <h2>Medical Visit History</h2>
+
+            <div class="info">
+                <strong>Patient Name:</strong> {{ patient.full_name }}<br>
+                <strong>MediPassport ID:</strong> {{ patient.patient_id }}
+            </div>
+
+            <a class="back" href="?">Back to Patient Records</a>
+        </div>
+
+        <div class="section">
+            <h2>Medical Visit History</h2>
+
+            {% for visit in visits %}
+                <div class="record">
+                    <strong>Hospital:</strong> {{ visit.hospital }}<br>
+                    <strong>Visit Date:</strong> {{ visit.visit_date }}<br>
+                    <strong>Doctor / Staff:</strong> {{ visit.attended_by }}<br>
+                    <strong>Visit Type:</strong> {{ visit.visit_type }}<br>
+                    <strong>Diagnosis:</strong> {{ visit.diagnosis }}<br>
+                    <strong>Treatment:</strong> {{ visit.treatment }}
+                </div>
+            {% empty %}
+                <p class="empty">No medical visit history available.</p>
+            {% endfor %}
+        </div>
+
+    {% else %}
+
+        <div class="header">
+            <h1>MediPassport</h1>
+            <h2>Authorized Patient Medical Records</h2>
+
+            <div class="info">
+                <strong>Patient Name:</strong> {{ patient.full_name }}<br>
+                <strong>MediPassport ID:</strong> {{ patient.patient_id }}<br>
+                <strong>Blood Group:</strong> {{ patient.blood_group }}<br>
+                <strong>Access Status:</strong> Authorized
+            </div>
+            <a class="back"
+   href="{% url 'upload_authorized_patient_record' access_request.id %}">
+    Upload Medical Record
+</a>
+
+            <a class="back" href="{% url 'staff_login_success' %}">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <div class="section">
+            <h2>Medical Reports</h2>
+
+            {% for report in reports %}
+                <div class="record">
+                    <strong>Report:</strong> {{ report }}<br>
+                    <strong>Hospital:</strong> {{ report.hospital }}<br>
+                    <strong>Uploaded By:</strong> {{ report.uploaded_by }}<br>
+                    <strong>Uploaded On:</strong> {{ report.uploaded_at }}<br>
+
+                    {% if report.report_file %}
+                        <a class="action-link"
+                           href="{% url 'view_authorized_patient_report' access_request.id report.id %}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            View Medical Report
+                        </a>
+
+                        <a class="action-link"
+                           href="{% url 'download_authorized_patient_report' access_request.id report.id %}">
+                            Download Medical Report
+                        </a>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="empty">No medical reports available.</p>
+            {% endfor %}
+        </div>
+
+        <div class="section">
+            <h2>Patient History</h2>
+
+            <p class="muted">
+                Open the patient's access history or medical visit history separately.
+            </p>
+
+            <a class="history-button"
+               href="?history=access"
+               target="_blank"
+               rel="noopener noreferrer">
+                Patient Access History ↗
+            </a>
+
+            <a class="history-button"
+               href="?history=visits"
+               target="_blank"
+               rel="noopener noreferrer">
+                Medical Visit History ↗
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+</body>
+</html>

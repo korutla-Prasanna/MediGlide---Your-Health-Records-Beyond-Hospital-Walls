@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CEO Verification | MediPassport</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 520px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: #173b70;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            background: #173b70;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #102c55;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #b00020;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #173b70;
+            text-decoration: none;
+        }
+
+        .note {
+            color: #666;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>CEO Verification</h2>
+    <p class="subtitle">Verify the CEO before submitting a hospital application.</p>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="mode">CEO Registration Option</label>
+        <select name="mode" id="mode" onchange="toggleCEOFields()" required>
+            <option value="new">Register New CEO</option>
+            <option value="existing">Continue with Existing CEO</option>
+        </select>
+
+        <div id="newCEOFields">
+            <label for="ceo_name">CEO Name</label>
+            <input type="text" name="ceo_name" id="ceo_name"
+                   placeholder="Enter CEO full name">
+
+            <label for="designation">Designation</label>
+            <input type="text" name="designation" id="designation"
+                   placeholder="Example: Chief Executive Officer">
+
+            <label for="email">Email Address</label>
+            <input type="email" name="email" id="email"
+                   placeholder="Enter email address">
+        </div>
+
+        <label for="mobile_number">Registered Mobile Number</label>
+        <input type="tel" name="mobile_number" id="mobile_number"
+               maxlength="10" pattern="[6-9][0-9]{9}"
+               placeholder="10-digit Indian mobile number" required>
+
+        <p class="note">
+            An OTP will be generated for mobile verification.
+        </p>
+
+        <button type="submit">Send OTP</button>
+    </form>
+
+    <a href="{% url 'hospital_login' %}" class="back">Back to Hospital Login</a>
+
+</div>
+
+<script>
+    function toggleCEOFields() {
+        const mode = document.getElementById("mode").value;
+        const fields = document.getElementById("newCEOFields");
+
+        fields.style.display = mode === "new" ? "block" : "none";
+    }
+
+    toggleCEOFields();
+</script>
+</body>
+</html>

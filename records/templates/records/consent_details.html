@@ -1,0 +1,51 @@
+```html
+{% extends 'records/base_dashboard.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Consent Details</h2>
+
+    <div class="card p-4 mt-3">
+
+        <p>
+            <strong>Consent Given By:</strong>
+            {{ consent_details.person_name }}
+        </p>
+
+        <p>
+            <strong>Consent Type:</strong>
+            {{ consent_details.get_consent_type_display }}
+        </p>
+
+        {% if consent_details.consent_type == 'guardian' %}
+
+            <p>
+                <strong>Relationship:</strong>
+                {{ consent_details.relationship }}
+            </p>
+
+        {% endif %}
+
+        <p>
+            <strong>Phone Number:</strong>
+            {{ consent_details.phone_number|default:"Not available" }}
+        </p>
+
+        <p>
+            <strong>Verified At:</strong>
+            {{ consent_details.verified_at|date:"d M Y, h:i A" }}
+        </p>
+
+    </div>
+
+    <a href="{% url 'view_authorized_patient_records' access_request.id %}"
+       class="btn btn-secondary mt-3">
+        Back to Patient Records
+    </a>
+
+</div>
+
+{% endblock %}
+```

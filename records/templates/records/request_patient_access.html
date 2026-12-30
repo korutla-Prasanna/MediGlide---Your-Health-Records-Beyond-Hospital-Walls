@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediPassport | Request Patient Access</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #173b65;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 22px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #124f80;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #a40000;
+        }
+
+        .success {
+            background: #e5f7e9;
+            color: #176b2c;
+        }
+
+        .otp-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f0f7ff;
+            border: 1px solid #b8d8f5;
+            border-radius: 8px;
+        }
+
+        .otp-section h3 {
+            color: #173b65;
+            margin-top: 0;
+        }
+
+        .view-button {
+            display: block;
+            text-align: center;
+            padding: 14px;
+            margin-top: 20px;
+            background: #176b2c;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .view-button:hover {
+            background: #125523;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Request Patient Record Access</h2>
+
+    <p>Logged in as: {{ staff.user.username }}</p>
+    <p>Hospital: {{ staff.hospital.hospital_name }}</p>
+
+    {% if error %}
+        <div class="message error">
+            {{ error }}
+        </div>
+    {% endif %}
+    {% if success %}
+        <div class="message success">
+            {{ success }}
+        </div>
+    {% endif %}
+
+    {% if otp_verified and approved_access_request_id %}
+
+        <div class="message success">
+            <strong>Patient Consent Verified Successfully!</strong>
+        </div>
+
+        <p>
+            You are now authorized to access the patient's
+            medical records.
+        </p>
+
+        <p>
+            Access remains available during your active
+            login session.
+        </p>
+
+        <a class="view-button"
+           href="{% url 'view_authorized_patient_records' approved_access_request_id %}">
+
+            View Patient Medical Records
+
+        </a>
+
+    {% elif otp_sent %}
+
+        <div class="message success">
+            Consent OTP generated successfully.
+            Check the server terminal during development testing.
+        </div>
+
+        <div class="otp-section">
+
+            <h3>Verify Patient Consent OTP</h3>
+
+            <p>
+                Enter the 6-digit OTP received by the patient
+                or authorized guardian.
+            </p>
+
+            <form method="POST"
+                  action="{% url 'request_patient_access' %}">
+
+                {% csrf_token %}
+
+                <label for="otp">
+                    Enter Received OTP
+                </label>
+
+                <input
+                    type="text"
+                    id="otp"
+                    name="otp"
+                    maxlength="6"
+                    minlength="6"
+                    pattern="[0-9]{6}"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    required
+                >
+
+                <button type="submit"
+                        name="action"
+                        value="verify_otp">
+
+                    Verify OTP
+
+                </button>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <label for="patient_id">
+                Patient MediPassport ID
+            </label>
+
+            <input
+                type="text"
+                id="patient_id"
+                name="patient_id"
+                value="{{ patient_id_value }}"
+                placeholder="MP-XXXXXXXXXXXX"
+                required
+            >
+
+            <label for="consent_type">
+    Consent From
+</label>
+
+<select
+    id="consent_type"
+    name="consent_type"
+    onchange="updateGuardianFields()"
+    required
+>
+    <option value="patient">Patient</option>
+    <option value="guardian">Guardian / Relative</option>
+</select>
+
+<div id="guardian-fields" style="display:none;">
+
+    <label for="guardian_name">Guardian Full Name</label>
+    <input
+        type="text"
+        id="guardian_name"
+        name="guardian_name"
+        placeholder="Enter guardian's full name"
+    >
+
+    <label for="guardian_relationship">Relationship with Patient</label>
+    <input
+        type="text"
+        id="guardian_relationship"
+        name="guardian_relationship"
+        placeholder="Example: Father, Mother, Relative"
+    >
+
+</div>
+            <label for="otp_method">
+                OTP Verification Method
+            </label>
+
+            <select
+                id="otp_method"
+                name="otp_method"
+                onchange="updateContact()"
+                required
+            >
+                <option value="mobile">
+                    Mobile Number
+                </option>
+
+                <option value="email">
+                    Email Address
+                </option>
+            </select>
+
+            <label for="contact" id="contact-label">
+                Registered Mobile Number
+            </label>
+
+            <input
+                type="tel"
+                id="contact"
+                name="contact"
+                placeholder="Enter registered mobile number"
+                required
+            >
+
+            <button type="submit"
+                    name="action"
+                    value="send_otp">
+
+                Send Consent OTP
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <a class="back-link"
+   href="{% url 'patient_list' %}">
+
+    ← Back
+
+</a>
+
+</div>
+
+
+
+<script>
+    function updateGuardianFields() {
+
+        const consentType = document.getElementById("consent_type");
+        const guardianFields = document.getElementById("guardian-fields");
+        const guardianName = document.getElementById("guardian_name");
+        const guardianRelationship = document.getElementById("guardian_relationship");
+
+        // Do nothing when the request form is not displayed
+        if (!consentType || !guardianFields ||
+            !guardianName || !guardianRelationship) {
+            return;
+        }
+
+        const isGuardian = consentType.value === "guardian";
+
+        guardianFields.style.display = isGuardian ? "block" : "none";
+        guardianName.required = isGuardian;
+        guardianRelationship.required = isGuardian;
+    }
+
+
+    function updateContact() {
+
+        const method = document.getElementById("otp_method");
+        const consentType = document.getElementById("consent_type");
+        const contact = document.getElementById("contact");
+        const label = document.getElementById("contact-label");
+
+        // Do nothing when the request form is not displayed
+        if (!method || !consentType || !contact || !label) {
+            return;
+        }
+
+        const isGuardian = consentType.value === "guardian";
+
+        if (method.value === "mobile") {
+
+            label.textContent = isGuardian
+                ? "Guardian Mobile Number"
+                : "Patient Registered Mobile Number";
+
+            contact.type = "tel";
+            contact.maxLength = 10;
+            contact.minLength = 10;
+            contact.pattern = "[6-9][0-9]{9}";
+            contact.placeholder = "Enter 10-digit mobile number";
+
+        } else {
+
+            label.textContent = isGuardian
+                ? "Guardian Email Address"
+                : "Patient Registered Email Address";
+
+            contact.type = "email";
+            contact.removeAttribute("maxlength");
+            contact.removeAttribute("minlength");
+            contact.removeAttribute("pattern");
+            contact.placeholder = "Enter email address";
+        }
+    }
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        updateContact();
+        updateGuardianFields();
+
+        const consentType = document.getElementById("consent_type");
+
+        if (consentType) {
+            consentType.addEventListener("change", function () {
+                updateContact();
+                updateGuardianFields();
+            });
+        }
+
+        const otpMethod = document.getElementById("otp_method");
+
+        if (otpMethod) {
+            otpMethod.addEventListener("change", updateContact);
+        }
+    });
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,384 @@
+
+{% extends "records/base_dashboard.html" %}
+
+{% block title %}
+Hospital Dashboard
+{% endblock %}
+
+{% block staff_profile %}
+
+<div class="staff-sidebar-profile">
+
+    <div class="staff-avatar">
+        👤
+    </div>
+
+    <h3>My Profile</h3>
+
+    <p>
+        <strong>Name:</strong><br>
+        {{ staff.user.get_full_name|default:staff.user.username }}
+    </p>
+
+    <p>
+        <strong>Username:</strong><br>
+        {{ staff.user.username }}
+    </p>
+
+    <p>
+        <strong>Employee ID:</strong><br>
+        {{ staff.employee_id }}
+    </p>
+
+    <p>
+        <strong>Role:</strong><br>
+
+        {% if administrator and administrator.user_id == request.user.id %}
+            Hospital CEO
+        {% else %}
+            {{ staff.get_role_display }}
+        {% endif %}
+    </p>
+
+    <p>
+        <strong>Designation:</strong><br>
+
+        {% if administrator and administrator.user_id == request.user.id %}
+            Chief Executive Officer (CEO)
+        {% else %}
+            {{ staff.designation }}
+        {% endif %}
+    </p>
+
+    <p>
+        <strong>Department:</strong><br>
+        {{ staff.department|default:"Not assigned" }}
+    </p>
+
+</div>
+
+{% endblock %}
+{% block sidebar %}
+
+<div style="
+    position:absolute;
+    bottom:25px;
+    left:18px;
+    right:18px;
+">
+
+    <form method="POST" action="{% url 'staff_logout' %}">
+        {% csrf_token %}
+
+        <button type="submit" style="
+            width:100%;
+            padding:13px;
+            background:#a83245;
+            color:white;
+            border:none;
+            border-radius:7px;
+            cursor:pointer;
+            font-size:15px;
+            text-align:left;
+        ">
+            ↪ Logout
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block heading %}
+    Welcome, {{ staff.user.get_full_name|default:staff.user.username }}!
+{% endblock %}
+
+{% block content %}
+
+
+<!-- WELCOME SECTION -->
+
+<div style="margin-bottom:25px;">
+
+    <h2 style="margin-bottom:15px;">
+        Welcome,
+        {{ staff.user.get_full_name|default:staff.user.username }}!
+    </h2>
+
+    {% if administrator and administrator.user_id == request.user.id %}
+
+        <p style="margin-bottom:20px;">
+            You are logged in as the Hospital CEO.
+        </p>
+
+        <span style="color:green;">
+            Verified Hospital CEO
+        </span>
+
+    {% else %}
+
+        <p style="margin-bottom:20px;">
+            Your hospital employment is verified.
+        </p>
+
+        <span style="color:green;">
+            Verified Staff
+        </span>
+
+    {% endif %}
+
+</div>
+
+
+<div class="dashboard-grid">
+
+
+    <!-- HOSPITAL INFORMATION -->
+
+    <div class="card">
+
+        <h3>Hospital Information</h3>
+
+        <div class="hospital-grid">
+
+            <div class="hospital-item">
+                <strong>Hospital Name:</strong>
+                <span>{{ staff.hospital.hospital_name }}</span>
+            </div>
+
+            <div class="hospital-item">
+                <strong>Hospital ID:</strong>
+                <span>{{ staff.hospital.hospital_id }}</span>
+            </div>
+
+            <div class="hospital-item">
+                <strong>Address:</strong>
+                <span>{{ staff.hospital.hospital_address }}</span>
+            </div>
+
+            <div class="hospital-item">
+                <strong>Phone:</strong>
+                <span>{{ staff.hospital.phone_number }}</span>
+            </div>
+
+            <div class="hospital-item">
+                <strong>Email:</strong>
+                <span>{{ staff.hospital.email }}</span>
+            </div>
+
+        </div>
+
+    </div>
+        <!-- HOSPITAL OVERVIEW -->
+
+    <div class="card">
+
+        <h3>Hospital Overview</h3>
+
+        <div class="hospital-grid">
+
+            <div class="hospital-item">
+                <strong>Hospital CEO:</strong>
+                <span>
+                    {% if administrator %}
+                        {{ administrator.user.get_full_name|default:administrator.user.username }}
+                    {% else %}
+                        Not assigned
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="hospital-item">
+                <strong>Total Registered Staff:</strong>
+                <span>{{ staff_count }}</span>
+            </div>
+
+            <div class="hospital-item">
+                <strong>Total Departments:</strong>
+                <span>{{ department_count }}</span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    
+    <!-- PATIENT MANAGEMENT -->
+
+    <div class="card">
+
+        <h3>Patient Management</h3>
+
+        <a class="dashboard-link"
+           href="{% url 'patient_list' %}">
+            View Registered Patients
+        </a>
+
+    </div>
+
+
+    <!-- STAFF TREATMENT HISTORY -->
+
+    <div class="card">
+
+        <h3>My Treatment History</h3>
+
+        <p>
+            View the patients you have attended, including their
+            Patient ID, visit date, time and cause of visit.
+        </p>
+
+        <a class="dashboard-link"
+           href="{% url 'staff_treatment_history' %}">
+            View Treatment History
+        </a>
+
+    </div>
+
+
+
+    <!-- CEO MANAGEMENT PANEL -->
+
+    {% if administrator and administrator.user_id == request.user.id %}
+
+    <div class="card ceo-card">
+
+        <h3>CEO Management Panel</h3>
+
+        <a class="dashboard-link"
+           href="{% url 'staff_registration' %}">
+            Register New Staff
+        </a>
+
+        <a class="dashboard-link"
+           href="{% url 'ceo_staff_verification' %}">
+            Verify Staff Applications
+        </a>
+
+        <a class="dashboard-link"
+           href="{% url 'hospital_staff_directory' %}">
+            View Staff Directory
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- BACK BUTTON -->
+
+<div style="margin-top:30px; text-align:left;">
+
+    <button type="button"
+            onclick="history.back()"
+            style="
+                padding:12px 25px;
+                background:#123b63;
+                color:white;
+                border:none;
+                border-radius:7px;
+                cursor:pointer;
+                font-size:15px;">
+
+        ← Back to Previous Page
+
+    </button>
+
+</div>
+
+
+<style>
+
+/* DASHBOARD CARDS */
+
+.dashboard-grid {
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    width:100%;
+}
+
+.card {
+    width:100%;
+    min-height:180px;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    border:1px solid #e2e8f0;
+    box-sizing:border-box;
+}
+
+.card h3 {
+    color:#123b63;
+    margin-top:0;
+    margin-bottom:22px;
+}
+
+
+/* HOSPITAL INFORMATION */
+
+.hospital-grid {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:20px 35px;
+}
+
+.hospital-item {
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+
+/* DASHBOARD LINKS */
+
+.dashboard-link {
+    display:inline-block;
+    text-decoration:none;
+    background:#eaf1f8;
+    color:#123b63;
+    padding:12px 20px;
+    border-radius:6px;
+    margin-top:5px;
+    font-weight:bold;
+}
+
+.dashboard-link:hover {
+    background:#d6e5f3;
+}
+
+
+/* CEO CARD */
+
+.ceo-card {
+    border-top:4px solid #123b63;
+}
+
+
+/* MOBILE */
+
+@media (max-width:600px) {
+
+    .hospital-grid {
+        grid-template-columns:1fr;
+    }
+
+    .card {
+        padding:18px;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
